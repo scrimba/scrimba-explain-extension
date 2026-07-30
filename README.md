@@ -23,9 +23,8 @@ lands on Scrimba's sign-in dialog instead — log in and click again.
 
 ## Install
 
-1. Set `BASE` in `config.js` to the Scrimba instance you want. The
-   `/api/explain/page` endpoint lives in the `scrimba-next` repo and is not on
-   prod yet, so point at the branch preview until it ships.
+1. `BASE` in `config.js` points at prod. Change it if you want a branch preview
+   or your local dev server instead.
 2. Open `chrome://extensions`, enable **Developer mode**, click **Load
    unpacked**, and pick this folder.
 3. Sign in to that Scrimba instance in the same Chrome profile.
