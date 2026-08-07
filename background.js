@@ -20,16 +20,18 @@ chrome.action.onClicked.addListener(async (tab) => {
 		});
 		if (!page?.text) throw new Error('No readable text on this page');
 
-		// Open the tab right away on the Explain page, then jump to the guide
-		// as soon as the server hands us its id.
-		newTab = await chrome.tabs.create({ url: `${BASE}/explain`, index: tab.index + 1 });
-
-		const res = await fetch(`${BASE}/api/explain/page`, {
+		// Start generation immediately while the Explain tab loads its player bundle.
+		const request = fetch(`${BASE}/api/explain/page`, {
 			method: 'POST',
 			credentials: 'include',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({ url: tab.url, title: page.title || tab.title || '', text: page.text }),
 		});
+		// Observed now so a rejection while tabs.create is pending doesn't log as
+		// unhandled; errors still surface at the await below.
+		request.catch(() => {});
+		newTab = await chrome.tabs.create({ url: `${BASE}/explain`, index: tab.index + 1 });
+		const res = await request;
 
 		if (res.status === 401) {
 			// Not signed in — show Scrimba's sign-in dialog so they can log in and retry.
