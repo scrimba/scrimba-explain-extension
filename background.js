@@ -1,22 +1,23 @@
-// Clicking the extension icon IS the trigger — no popup. The click grants
-// activeTab, we grab the page text, post it, and open the explainer in a new
-// tab while it renders live. The icon badge shows progress: … while working,
-// ! if something failed.
+// Two triggers, no popup: clicking the extension icon explains the page, and
+// the right-click menu explains the page or just the selected text. Both
+// grant activeTab, so we grab the text, post it, and open the explainer in a
+// new tab while it renders live. The icon badge shows progress: … while
+// working, ! if something failed.
 import { BASE } from './config.js';
-import { extractPageContent } from './extract.js';
+import { extractPageContent, extractSelectionContent } from './extract.js';
 
 function setBadge(tabId, text, color) {
 	chrome.action.setBadgeText({ tabId, text });
 	if (color) chrome.action.setBadgeBackgroundColor({ tabId, color });
 }
 
-chrome.action.onClicked.addListener(async (tab) => {
+async function explain(tab, extractor) {
 	setBadge(tab.id, '…', '#5e6ad2');
 	let newTab = null;
 	try {
 		const [{ result: page }] = await chrome.scripting.executeScript({
 			target: { tabId: tab.id },
-			func: extractPageContent,
+			func: extractor,
 		});
 		if (!page?.text) throw new Error('No readable text on this page');
 
@@ -48,4 +49,19 @@ chrome.action.onClicked.addListener(async (tab) => {
 		if (newTab) await chrome.tabs.remove(newTab.id).catch(() => {});
 		setBadge(tab.id, '!', '#ef4444');
 	}
+}
+
+chrome.action.onClicked.addListener((tab) => explain(tab, extractPageContent));
+
+chrome.runtime.onInstalled.addListener(() => {
+	// removeAll first so a reload during development can't hit duplicate ids.
+	chrome.contextMenus.removeAll(() => {
+		chrome.contextMenus.create({ id: 'explain-page', title: 'Explain this page with Scrimba', contexts: ['page'] });
+		chrome.contextMenus.create({ id: 'explain-selection', title: 'Explain "%s" with Scrimba', contexts: ['selection'] });
+	});
+});
+
+chrome.contextMenus.onClicked.addListener((info, tab) => {
+	if (!tab?.id) return;
+	explain(tab, info.menuItemId === 'explain-selection' ? extractSelectionContent : extractPageContent);
 });
