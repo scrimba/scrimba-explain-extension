@@ -10,13 +10,14 @@ on top of the article.
 1. The click grants `activeTab` and injects `overlay.js`, which puts up the
    overlay (shadow DOM, loading state) right away. A second click while it is
    open closes it, as do the ✕ and the backdrop.
-2. Another injected script grabs the page's title and readable text
-   (`main`/`article` first, body as fallback, capped at 12k characters).
+2. Another injected script grabs the page's title, its canonical URL, and its
+   readable text (`main`/`article` first, body as fallback, capped at 12k
+   characters).
 3. The service worker POSTs it to `POST /api/explain/page` with
    `credentials: 'include'`. The extension holds host permissions for the
    Scrimba origin, so the normal session cookie rides along — there is no API
    key, and the guide gets a real owner. If the server has seen the same
-   (normalized) URL before it answers with the existing guide instantly
+   canonical URL before it answers with the existing guide instantly
    (`reused: true`) instead of generating again.
 4. The overlay swaps its loading state for the explainer, which renders live
    while the AI writes into it. The top bar links out to the full page on

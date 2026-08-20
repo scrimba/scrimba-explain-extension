@@ -44,7 +44,7 @@ chrome.action.onClicked.addListener(async (tab) => {
 			method: 'POST',
 			credentials: 'include',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ url: tab.url, title: page.title || tab.title || '', text: page.text }),
+			body: JSON.stringify({ url: page.url || tab.url, title: page.title || tab.title || '', text: page.text }),
 		});
 
 		if (res.status === 401) {
