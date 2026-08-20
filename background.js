@@ -17,9 +17,8 @@ function send(tabId, msg) {
 }
 
 chrome.action.onClicked.addListener(async (tab) => {
-	// Second click while the overlay is open closes it. The overlay answers
-	// whether it actually closed something — worker-side per-tab state would
-	// go stale whenever the user closes with ✕ or the backdrop.
+	// Second click closes. The overlay answers whether it closed something —
+	// per-tab state here would go stale when the user closes with ✕ or backdrop.
 	const toggled = await send(tab.id, { type: 'explain:toggle' });
 	if (toggled?.closed) return;
 
@@ -49,9 +48,8 @@ chrome.action.onClicked.addListener(async (tab) => {
 		});
 
 		if (res.status === 401) {
-			// Not signed in — signing in can't happen inside a third-party
-			// iframe (the SameSite=Lax session cookie is never sent there), so
-			// drop the overlay and show Scrimba's sign-in dialog in a real tab.
+			// Signing in can't happen inside a third-party iframe (SameSite=Lax
+			// cookie never sent there) — drop the overlay, use a real tab.
 			await send(tab.id, { type: 'explain:toggle' });
 			await chrome.tabs.create({ url: `${BASE}/?signin`, index: tab.index + 1 });
 			setBadge(tab.id, '!', '#f59e0b');
@@ -60,10 +58,8 @@ chrome.action.onClicked.addListener(async (tab) => {
 		const data = await res.json().catch(() => ({}));
 		if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
 
-		// Build the URLs from BASE so dev (with its port) works too. The guide
-		// plays via frame.html (our web-accessible page), which iframes the
-		// embed view under the extension's CSP instead of the article's. When
-		// the server answers reused: true this same path is simply instant.
+		// Build the URLs from BASE so dev (with its port) works too. frame.html
+		// iframes the embed view under the extension's CSP, not the article's.
 		await send(tab.id, {
 			type: 'explain:show-guide',
 			frameUrl: chrome.runtime.getURL('frame.html') + '?url=' + encodeURIComponent(`${BASE}/explain/${data.guide}?embed=1`),

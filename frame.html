@@ -1,8 +1,7 @@
 <!doctype html>
-<!-- The middle layer of the overlay's double iframe. Article pages can carry a
-     CSP whose frame-src would block scrimba.com, but extension resources are
-     exempt from the page's CSP — so the content script frames THIS page, and
-     this page frames scrimba.com under the extension's own CSP instead. -->
+<!-- Middle layer of the overlay's double iframe: article CSPs can block a
+     direct frame to scrimba.com, but not this page (extension resources are
+     exempt), and this page frames scrimba.com under the extension's CSP. -->
 <html>
 <head>
 	<meta charset="utf-8">

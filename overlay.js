@@ -1,8 +1,7 @@
-// The overlay that plays the explainer on top of the article. Injected as a
-// plain file on every icon click, so everything lives behind one guard —
-// a second injection just reopens it instead of redefining anything. Injected
-// files can't be modules here, so no imports: the service worker sends full
-// URLs in its messages and this stays config-free.
+// The overlay that plays the explainer on top of the article. Injected on
+// every icon click, so everything lives behind one guard — a second injection
+// just reopens it. No imports (not a module): the service worker sends full
+// URLs in its messages.
 (() => {
 	if (window.__scrimbaExplainOverlay) {
 		window.__scrimbaExplainOverlay.open();
@@ -84,8 +83,7 @@
 		open() {
 			if (this.host) return;
 			const host = document.createElement('div');
-			// the shadow root is closed, so the host attribute is the one
-			// externally visible signal of what the overlay is doing
+			// the one externally visible signal — the shadow root is closed
 			host.dataset.scrimbaExplain = 'loading';
 			host.style.cssText =
 				'all: initial !important; position: fixed !important; inset: 0 !important; z-index: 2147483647 !important;';
@@ -196,9 +194,7 @@
 
 	chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 		if (msg?.type === 'explain:toggle') {
-			// the response tells the worker whether a click actually closed
-			// something — its own per-tab state would go stale when the user
-			// closes with ✕ or the backdrop
+			// tells the worker whether this click closed something
 			sendResponse({ closed: overlay.close() });
 		} else if (msg?.type === 'explain:show-guide') {
 			overlay.showGuide(msg);
