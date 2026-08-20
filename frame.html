@@ -1,0 +1,18 @@
+<!doctype html>
+<!-- The middle layer of the overlay's double iframe. Article pages can carry a
+     CSP whose frame-src would block scrimba.com, but extension resources are
+     exempt from the page's CSP — so the content script frames THIS page, and
+     this page frames scrimba.com under the extension's own CSP instead. -->
+<html>
+<head>
+	<meta charset="utf-8">
+	<style>
+		html, body { margin: 0; height: 100%; background: transparent; }
+		iframe { position: fixed; inset: 0; border: 0; width: 100%; height: 100%; }
+	</style>
+</head>
+<body>
+	<!-- extension-page CSP disallows inline script, hence the separate file -->
+	<script type="module" src="frame.js"></script>
+</body>
+</html>
